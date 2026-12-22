@@ -13,6 +13,14 @@ H     ``LC x feature``    ``results/H/H_{k}.csv``
 This is also sklearn's convention, so a sklearn-shaped backend maps straight
 across. A column of ``W`` is a **latent component (LC)**: nothing in the name
 is specific to microbes.
+
+Replicate runs at one k -- several ADMIXTURE or STRUCTURE runs, say -- sit in
+the same folder as ``results/W/W_{k}_{run}.csv``, ``run`` being any label
+(``r1``, ``seed7``). ``W_{k}.csv`` stays the one run per k that the sweep over
+k draws: at a k with replicates, ``sweep(base)`` finds their modes and writes
+it as the major mode's representative. What it found -- every run's mode, at
+every k -- is ``results/modes.json``; :func:`mode_report` reads it as a table,
+and ``stripesankey(base, modes_at=k)`` draws it.
 """
 
 from __future__ import annotations
@@ -25,8 +33,9 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
-__all__ = ["load_W", "load_H", "load_run_info", "load_consensus",
-           "load_topic_diff", "load_ll", "convergence_report", "unsettled_k"]
+__all__ = ["load_W", "load_runs", "load_H", "load_run_info", "load_consensus",
+           "load_topic_diff", "load_ll", "convergence_report", "unsettled_k",
+           "mode_report"]
 
 
 def load_W(base_directory: str,
@@ -57,6 +66,97 @@ def _ks_on_disk(base_directory: str) -> list[int]:
         return []
     found = (re.fullmatch(r"W_(\d+)\.csv", name) for name in os.listdir(wdir))
     return sorted(int(m.group(1)) for m in found if m)
+
+
+def _natural_key(s):
+    """``r2`` before ``r10``: run ids compared as text and numbers."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", str(s))]
+
+
+def _runs_on_disk(base_directory: str) -> dict[int, list[str]]:
+    """``{k: [run, ...]}`` for every ``results/W/W_{k}_{run}.csv``, runs in
+    natural order (``r2`` before ``r10``)."""
+    wdir = os.path.join(base_directory, "results", "W")
+    if not os.path.isdir(wdir):
+        return {}
+    out: dict[int, list[str]] = {}
+    for name in os.listdir(wdir):
+        m = re.fullmatch(r"W_(\d+)_(.+)\.csv", name)
+        if m:
+            out.setdefault(int(m.group(1)), []).append(m.group(2))
+    return {k: sorted(v, key=_natural_key) for k, v in sorted(out.items())}
+
+
+def load_runs(base_directory: str, k: int) -> dict:
+    """``{run: W}`` -- the replicate runs at one k, ``results/W/W_{k}_{run}.csv``.
+
+    Runs come back in natural order of their labels (``r2`` before ``r10``),
+    which is the order mode detection breaks ties in. See
+    :func:`~stripesankey.mode_analysis`.
+    """
+    runs = _runs_on_disk(base_directory)
+    if int(k) not in runs:
+        have = sorted(runs)
+        raise FileNotFoundError(
+            f"no replicate runs at k={k} in {base_directory}/results/W: expected "
+            f"W_{k}_<run>.csv, one file per run"
+            + (f" (replicates are there for k={have})" if have else ""))
+    return {r: pd.read_csv(os.path.join(base_directory, "results", "W",
+                                        f"W_{int(k)}_{r}.csv"), index_col=0)
+            for r in runs[int(k)]}
+
+
+def _load_modes(base_directory: str) -> dict | None:
+    """``results/modes.json``, or ``None`` for a sweep with no replicate runs."""
+    path = os.path.join(base_directory, "results", "modes.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
+
+
+def _mode_table(record: dict) -> pd.DataFrame:
+    """The ``modes.json`` record as one row per k; see :func:`mode_report`."""
+    rows = []
+    for k, d in sorted(record["k"].items(), key=lambda kv: int(kv[0])):
+        sizes = d["sizes"]
+        members = {}
+        for run, m in d["modes"].items():
+            members.setdefault(int(m), []).append(run)
+        rows.append({
+            "k": int(k),
+            "n_runs": d["n_runs"],
+            "n_modes": len(sizes),
+            "sizes": "+".join(map(str, sizes)),
+            "major_tied": len(sizes) > 1 and sizes[0] == sizes[1],
+            "representative": d["representatives"]["1"],
+            "members": " | ".join(f"M{m}: " + " ".join(members[m])
+                                  for m in sorted(members)),
+        })
+    out = pd.DataFrame(rows).set_index("k")
+    out.attrs.update(method=record["method"], params=record["params"])
+    return out
+
+
+def mode_report(base_directory: str) -> pd.DataFrame:
+    """
+    One row per k with replicate runs: how many modes ``sweep`` found there.
+
+    Columns: ``n_runs``; ``n_modes``; ``sizes``, runs per mode, major first
+    (``"5+2+1"``); ``major_tied``, True when the two largest modes are the same
+    size, so the major mode was decided by run order, not by the runs;
+    ``representative``, the run ``W_{k}.csv`` is a copy of; ``members``, which
+    runs are in which mode. ``.attrs`` holds the method and its settings.
+
+    ``sweep`` prints this table when it finds the modes. Draw the modes at one
+    k with ``stripesankey(base, modes_at=k)``.
+    """
+    record = _load_modes(base_directory)
+    if record is None:
+        raise FileNotFoundError(
+            f"{base_directory} has no results/modes.json: sweep(base) writes it "
+            "when results/W/ holds replicate runs, W_<k>_<run>.csv")
+    return _mode_table(record)
 
 
 def load_run_info(base_directory: str) -> dict:

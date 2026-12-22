@@ -233,9 +233,10 @@ def pcc(O, W, K=20, e_k=None, max_iter=None, tol=1e-10, random_state=0,
     # Which of the K slots a cluster ends up in is an artefact of the
     # optimisation path -- with K an upper bound the survivors are scattered
     # (e.g. {0, 1, 4, 5, 14}), so raw argmax indices would name clusters "C14".
-    # Reorder the rows of Y by cluster size, biggest first, so the labels read
-    # 0, 1, 2, ... and match the convention on the CPM side
-    # (mr_consensus._renumber_by_size). Y keeps its (K, n) shape: the empty rows
+    # Reorder the rows of Y by cluster size, biggest first, so the labels are
+    # size-ordered like the CPM side's (mr_consensus._renumber_by_size). They
+    # stay 0-based here because they index Y's rows; `clustering._renumber`
+    # turns them into the 1-based ids a reader sees. Y keeps its (K, n) shape: the empty rows
     # move to the bottom rather than being dropped, since "K is an upper bound
     # and most of it went unused" is part of the result.
     _raw = Y.argmax(axis=0)

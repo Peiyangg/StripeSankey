@@ -233,7 +233,7 @@ def cluster_from_affinity(Q, resolution=0.0, noise_threshold=0.0,
         verbose: print the number of communities and the objective reached.
 
     Returns:
-        ``labels`` (N,) int, ``-1`` = noise, others contiguous from 0 and sorted
+        ``labels`` (N,) int, ``-1`` = noise, others contiguous from 1 and sorted
         by descending cluster size.
     """
     Q = np.asarray(Q, dtype=np.float64)
@@ -267,15 +267,16 @@ def _mark_noise(Q, labels, threshold):
 
 
 def _renumber_by_size(labels):
-    """Contiguous 0..N-1 ordered by descending size; noise stays -1.
+    """Contiguous 1..N ordered by descending size; noise stays -1.
 
+    Cluster ids are what a reader sees ("C1", "C2", ...), so they count from 1.
     Matches ``clustering._renumber``'s convention so these labels are drop-in
     for the StripeSankey widget.
     """
     labels = np.asarray(labels).astype(int)
     vals, counts = np.unique(labels[labels != -1], return_counts=True)
     order = vals[np.argsort(-counts, kind='stable')]
-    remap = {v: i for i, v in enumerate(order)}
+    remap = {v: i for i, v in enumerate(order, start=1)}
     return np.array([remap.get(v, -1) for v in labels], dtype=int)
 
 
@@ -397,8 +398,8 @@ def renumber_by_tree_position(Q, labels):
 
     Two clusters that are neighbours in :func:`coarse_linkage`'s dendrogram
     -- i.e. that Q itself says are the most alike -- get adjacent ids after
-    this (leaf 0 of the tree becomes cluster 0, leaf 1 becomes cluster 1,
-    ...), so the id itself carries a little of the relationship the
+    this (the leftmost leaf becomes cluster 1, the next cluster 2, ...), so
+    the id itself carries a little of the relationship the
     dendrogram shows, instead of being an arbitrary size-rank accident. This
     is a relabelling only: which samples share a cluster is unchanged, only
     the integer naming it is.
@@ -418,7 +419,7 @@ def renumber_by_tree_position(Q, labels):
     Cq = coarse_affinity(Q, labels)
     Z = coarse_linkage(Cq)
     order = leaf_plot_order(Z, list(Cq.index))
-    remap = {old: new for new, old in enumerate(order)}
+    remap = {old: new for new, old in enumerate(order, start=1)}
     return np.array([remap.get(int(c), -1) for c in labels])
 
 

@@ -108,7 +108,9 @@ is still part of the consensus, but the figures leave it out unless you pass
 ### The consensus
 
 After the fits, `sweep` computes the consensus across every *k* on disk and
-writes `results/consensus.json`. Two options shape it:
+writes `results/consensus.json`. Clusters are numbered from 1 in the order the
+"Consensus clusters" tree lists them, top to bottom: C1 is the reddest, and the
+highest number the bluest. Two options shape it:
 
 `resolution`
 : Higher values give more, smaller clusters. The default `0.0` groups samples

@@ -325,7 +325,9 @@ def affinity_heatmap(
         Which column(s) of ``above`` to draw as annotation strips.
     labels : array-like, optional
         Consensus cluster label per sample (``-1`` = unassigned). If omitted,
-        they are computed with ``mr_consensus.cluster_from_affinity``.
+        they are computed with ``mr_consensus.cluster_from_affinity`` and
+        numbered like :func:`~stripesankey.sweep`'s: in legend-tree order, so
+        C1 is the reddest cluster and the highest id the bluest.
     ordinal : str or list of str, optional
         Column(s) whose levels are ordered (a time point, a stage). These are
         drawn with a single hue running light to dark instead of unrelated
@@ -399,8 +401,10 @@ def affinity_heatmap(
     A = np.asarray(Qdf, dtype=float)
 
     if labels is None:
-        from .mr_consensus import cluster_from_affinity
+        from .mr_consensus import cluster_from_affinity, renumber_by_tree_position
         labels = cluster_from_affinity(A, resolution=0.0, random_state=0)
+        # the same numbering `sweep` gives: legend-tree order, red to blue
+        labels = renumber_by_tree_position(A, labels)
     labels = np.asarray(labels)
 
     if ordinal is None:

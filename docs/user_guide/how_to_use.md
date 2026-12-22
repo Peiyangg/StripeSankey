@@ -115,7 +115,9 @@ fig = ss.stripesankey(base, lc_annotations=annotations,
                       annotation_label="Genus", component_label="MC")
 ```
 
-The caption under K = 5, LC 3 then reads `MC3 · Prevotella`. Clicking `MC3`
+Components are numbered from 1, as in the figure and in W's columns
+(`LC1` … `LCk`), so the key `3` is the third component. The caption under
+K = 5, component 3 then reads `MC3 · Prevotella`. Clicking `MC3`
 still selects the node; clicking `Prevotella` opens a popup ("MC3 · top 2
 Genus") with all the rows you passed, and leaves the selection alone.
 StripeSankey shows the rows exactly as given -- which features to list, and

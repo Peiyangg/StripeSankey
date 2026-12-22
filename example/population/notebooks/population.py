@@ -3,6 +3,7 @@
 # dependencies = [
 #     "anywidget==0.11.0",
 #     "leidenalg==0.12.0",
+#     "marimo",
 #     "matplotlib==3.11.2",
 #     "numpy==2.5.4",
 #     "pandas==3.0.6",
@@ -13,14 +14,13 @@
 
 import marimo
 
-__generated_with = "0.17.0"
+__generated_with = "0.26.1"
 app = marimo.App(width="full")
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     # 1000 Genomes Phase 3
 
     Precomputed ADMIXTURE results (K=2…8, 2,426 individuals) from
@@ -30,9 +30,8 @@ def _(mo):
     1. **stripesankey**: clusters across K
     2. **metasankey**: the same view, coloured by metadata
     3. **affinity heatmap**: what the clusters are built from
-    """
-    )
-    return
+    4. **modes**: where ADMIXTURE's 8 runs at one K disagree
+    """)
 
 
 @app.cell
@@ -57,12 +56,15 @@ def _():
 @app.cell
 def _(BASE, pd):
     # W is sample x LC. Read straight off disk -- no reader needed for a CSV.
+    # One table per K; the 8 replicate runs beside each (W_{K}_r{n}.csv) are
+    # for the modes, section 4.
     W = {int(p.stem.split("_")[1]): pd.read_csv(p, index_col=0)
-         for p in sorted((BASE / "results" / "W").glob("W_*.csv"))}
+         for p in sorted((BASE / "results" / "W").glob("W_*.csv"))
+         if p.stem.count("_") == 1}
     K_LIST = sorted(W)
     print(f"W: K={K_LIST}, {W[K_LIST[0]].shape[0]} individuals")
     print(f"   row sums: {W[5].sum(axis=1).round(4).unique()[:3]}")
-    return K_LIST, W
+    return (W,)
 
 
 @app.cell
@@ -83,14 +85,11 @@ def _(BASE, POP, pd):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ### Does the consensus match the regions?
 
     The consensus never sees `region`.
-    """
-    )
-    return
+    """)
 
 
 @app.cell
@@ -107,20 +106,17 @@ def _(clusters, metadata, pd):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     AFR, EAS and SAS are recovered; EUR and AMR merge (they share ancestry).
 
     ## 1 — stripesankey
 
     One column per K, coloured by consensus cluster.
     Click a ribbon or a band to trace those individuals across K.
-    """
-    )
-    return
+    """)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(BASE, metadata, mo, ss):
     HOVER = ["region", "population"]
 
@@ -129,15 +125,16 @@ def _(BASE, metadata, mo, ss):
     # agrees with the ribbons by construction. Override that pair only together
     # -- a palette without a matching tree is how the two start disagreeing.
     stripe = mo.ui.anywidget(ss.stripesankey(
-        BASE, metadata_df=metadata, hover_field=HOVER, figsize=(3, 5.2)))
+        BASE, metadata_df=metadata, hover_field=HOVER, figsize=(3, 4)))
     stripe
     return (stripe,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""Click something above, then re-run this cell.""")
-    return
+    mo.md(r"""
+    Click something above, then re-run this cell.
+    """)
 
 
 @app.cell
@@ -152,19 +149,15 @@ def _(meta_plus, pd, stripe):
         print("nothing selected yet — click a ribbon or a node band above")
         selection = pd.DataFrame()
     selection
-    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ## 2 — metasankey
 
     Same layout, coloured by a metadata field instead.
-    """
-    )
-    return
+    """)
 
 
 @app.cell
@@ -180,22 +173,18 @@ def _(BASE, field, metadata, mo, ss):
     # The FIRST hover_field is what nodes and flows are coloured by.
     fields = [field.value] + [f for f in ("region", "population") if f != field.value]
     meta_stripe = mo.ui.anywidget(ss.metasankey(
-        BASE, metadata_df=metadata, hover_field=fields, figsize=(3, 5.2)))
+        BASE, metadata_df=metadata, hover_field=fields, figsize=(3, 4)))
     meta_stripe
-    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ## 3 — Affinity heatmap
 
     How often two individuals share components across K (positive = more than chance).
     The blocks are the consensus clusters.
-    """
-    )
-    return
+    """)
 
 
 @app.cell
@@ -212,20 +201,53 @@ def _(W, meta_plus, pd, ss):
         title="1000 Genomes Phase 3 — consensus affinity across K=2…8",
     )
     fig
-    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
-    ### Regenerating the data
+    mo.md(r"""
+    ## 4 — Modes
 
-    ```bash
-    python ../scripts/build_from_pong.py <path to 1kg_p3>
-    ```
-    """
-    )
+    ADMIXTURE was run 8 times at each K, and the runs don't all agree. `sweep`
+    grouped each K's runs into **modes** with pong's method: two runs share a
+    mode when their matched clusters are more than 0.97 similar. Each K's column
+    above is the major mode's representative run. The report lists how many
+    modes each K has.
+    """)
+
+
+@app.cell
+def _(BASE, ss):
+    modes = ss.mode_report(BASE)
+    print(f"modes by {modes.attrs['method']}: {modes.attrs['params']}")
+    modes
+    return (modes,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    At every K with more than one mode, one column per mode. Each is drawn as
+    its representative run and captioned with how many of the 8 runs it has.
+    Colours are the consensus clusters above. A ribbon that leaves its band
+    between two columns is a set of individuals that the two modes place
+    differently.
+    """)
+
+
+@app.cell(expand_output=True)
+def _(BASE, metadata, mo, modes, ss):
+    MODE_K = [int(k) for k in modes.index[modes["n_modes"] > 1]]
+    mo.vstack([
+        mo.ui.anywidget(ss.metasankey(
+            BASE, modes_at=k, metadata_df=metadata,
+            hover_field=["region", "population"], figsize=(3, 4)))
+        for k in MODE_K
+    ])
+
+
+@app.cell
+def _():
     return
 
 

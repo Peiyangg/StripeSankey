@@ -8,8 +8,9 @@ invent one: it reproduces the published method of
     permutation program with integer linear programming. *Bioinformatics*
     40(1):btad751.
 
-as implemented in ``PopGenClustering/Clumppling`` (v2, ``master``), so that the
-modes reported here are the modes that tool reports and can be cited as such.
+as implemented in ``PopGenClustering/Clumppling`` (v2.0.10, commit ``4bf5551``),
+so that the modes reported here are the modes that tool reports and can be cited
+as such.
 Function names below match the originals -- ``cost_membership``,
 ``align_within_k``, ``cost_to_adj``, ``test_comm_struc``, ``detect_communities``,
 ``find_repr_modes`` -- to keep the port auditable line by line against
@@ -72,6 +73,11 @@ Deviations, all deliberate and all listed
   input already does; NMF or LDA usage matrices do not, and every other module
   here normalises, so this one does too.
 
+``clumppling_modes`` takes the defaults of the ``clumppling`` command, which is
+what a user runs: ``--comm_min`` is 1e-6 there, while the library function
+``core.detect_communities`` (and :func:`detect_communities` here, which mirrors
+it) defaults to 1e-4.
+
 Settings: the defaults are not what the authors use here
 --------------------------------------------------------
 ``clumppling_modes`` keeps upstream's defaults (``test_comm=True``,
@@ -89,7 +95,7 @@ this very dataset and commented "reproduce Pong's results", passes
 
 With those settings the program finds 8 / 8 / 7+1 / 8 / 5+3 / 4+4 / 7+1 across
 K = 2..8, and this port reproduces that exactly -- mode sizes at every K, costs
-and performances to 1e-9 (see ``scripts/validate_clumppling_port.py``). Worth
+and performances to 1e-9 (see ``test/validate_clumppling_port.py``). Worth
 knowing even so: at K = 6 and K = 7 that still merges pong's two minor modes
 (5+3 against pong's 5+2+1; 4+4 against 4+2+2), so "reproduce Pong's results" is
 close but not exact on this data.
@@ -399,7 +405,7 @@ def _prepare(runs, samples=None):
     Deliberately local rather than reusing :func:`~stripesankey.modes._align_runs`,
     which does the same job: this module has to be loadable **on its own**, with
     nothing but numpy/scipy/pandas, so that
-    ``scripts/validate_clumppling_port.py`` can import it by file path into an
+    ``test/validate_clumppling_port.py`` can import it by file path into an
     environment that has the real Clumppling but not this package's other
     dependencies. A port whose fidelity cannot be checked outside its own
     package is a port on trust.
@@ -418,10 +424,11 @@ def _prepare(runs, samples=None):
         if isinstance(H, pd.DataFrame):
             if samples is None:
                 samples = list(H.index.map(str))
-            missing = set(samples) - set(H.index.map(str))
+            idx = H.index.map(str)
+            missing = set(samples) - set(idx)
             if missing:
                 raise ValueError(f"run {rid!r} is missing {len(missing)} sample(s)")
-            H = H.loc[list(samples)]
+            H = H.set_axis(idx, axis=0).loc[list(samples)]
         arr = np.asarray(H, dtype=np.float64)
         if samples is not None and arr.shape[0] != len(samples):
             raise ValueError(f"run {rid!r} has {arr.shape[0]} rows, "
@@ -435,7 +442,7 @@ def _prepare(runs, samples=None):
 
 
 def clumppling_modes(runs, samples=None, *, res=1.0, test_comm=True,
-                     min_threshold=1e-4, max_threshold=1e-2, random_state=0):
+                     min_threshold=1e-6, max_threshold=1e-2, random_state=0):
     """
     Clumppling's mode decomposition of a set of replicate runs at one K.
 
@@ -446,21 +453,24 @@ def clumppling_modes(runs, samples=None, *, res=1.0, test_comm=True,
         res: Louvain resolution (Clumppling's ``--cd_res``, default 1.0).
         test_comm: run the Tracy-Widom structure test first (``--test_comm``).
         min_threshold, max_threshold: Clumppling's ``--comm_min`` / ``--comm_max``
-            shortcuts; see :func:`detect_communities`.
+            shortcuts, at the command's defaults (1e-6, 1e-2); see
+            :func:`detect_communities`.
         random_state: seeds Louvain. ``None`` reproduces Clumppling's own
             unseeded default, which is not reproducible run to run.
 
     Returns:
         dict with
 
-        * ``modes`` -- Series, run id -> mode id (0 = largest mode)
+        * ``modes`` -- Series, run id -> mode id (1 = largest mode). Mode ids,
+          like the ``M1``, ``M2`` names in ``mode_stats``, count from 1.
         * ``cost`` -- (R, R) DataFrame of aligned pairwise costs
         * ``gprime`` -- (R, R) DataFrame of ``1 - sqrt(cost)``, the similarity
         * ``representatives`` -- ``{mode id: run id}``
         * ``mode_stats`` -- the table Clumppling writes to ``mode_stats.txt``:
           ``Mode``, ``Representative``, ``Size``, ``Cost``, ``Performance``
         * ``avg_Q`` -- ``{mode id: (N, K) DataFrame}``, each mode's members
-          aligned onto its representative and averaged (eq. 14)
+          aligned onto its representative and averaged (eq. 14); columns
+          ``MC1 .. MCK``
         * ``report`` -- ``{"route", "has_comm_struc"}``, which branch of
           :func:`detect_communities` decided and what the Tracy-Widom test said
     """
@@ -479,8 +489,10 @@ def clumppling_modes(runs, samples=None, *, res=1.0, test_comm=True,
              for i in range(max(communities) + 1)]
     reps = find_repr_modes(modes, cost_mat)
 
+    # `communities` index `modes` and `reps` (0-based); the ids handed back
+    # are the ones a reader sees, M1, M2, ..., so they count from 1.
     stats, avg_Q = [], {}
-    for m, (members, i_ref) in enumerate(zip(modes, reps)):
+    for m, (members, i_ref) in enumerate(zip(modes, reps), start=1):
         sub = cost_mat[np.ix_(members, members)]
         stats.append({
             "Mode": f"M{m}",
@@ -501,13 +513,13 @@ def clumppling_modes(runs, samples=None, *, res=1.0, test_comm=True,
                     aligned[:, p_idx] += P_list[r][:, q_idx]
                 acc += aligned
         avg_Q[m] = pd.DataFrame(acc / len(members), index=samples,
-                                columns=[f"MC{t}" for t in range(ref.shape[1])])
+                                columns=[f"MC{t}" for t in range(1, ref.shape[1] + 1)])
 
     return {
-        "modes": pd.Series(communities, index=ids, name="mode"),
+        "modes": pd.Series([c + 1 for c in communities], index=ids, name="mode"),
         "cost": pd.DataFrame(cost_mat, index=ids, columns=ids),
         "gprime": pd.DataFrame(C2Gprime(cost_mat), index=ids, columns=ids),
-        "representatives": {m: ids[i] for m, i in enumerate(reps)},
+        "representatives": {m: ids[i] for m, i in enumerate(reps, start=1)},
         "mode_stats": pd.DataFrame(stats).set_index("Mode"),
         "avg_Q": avg_Q,
         "report": report,

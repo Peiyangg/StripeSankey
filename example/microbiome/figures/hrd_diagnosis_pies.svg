@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="568.8pt" height="442.8pt" viewBox="0 0 568.8 442.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T17:11:22.270459</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 442.8 
+L 568.8 442.8 
+L 568.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32.551449 107.486628 
+C 30.449645 111.707619 29.045679 116.241453 28.394226 120.911565 
+C 27.742774 125.581678 27.852402 130.326649 28.718841 134.961693 
+C 29.585281 139.596736 31.197137 144.060892 33.491638 148.18031 
+C 35.786139 152.299729 38.733108 156.020232 42.21778 159.19693 
+C 45.702451 162.373627 49.678995 164.96474 53.992551 166.869362 
+C 58.306107 168.773983 62.899943 169.967063 67.595159 170.402138 
+C 72.290375 170.837214 77.02522 170.508564 81.615302 169.428986 
+C 86.205384 168.349409 90.590336 166.533102 94.599391 164.050801 
+C 98.608446 161.568499 102.188878 158.452849 105.201252 154.825185 
+C 108.213626 151.19752 110.618323 147.105553 112.321697 142.708638 
+C 114.025071 138.311723 115.004719 133.667688 115.222489 128.957389 
+C 115.440259 124.247089 114.893288 119.532475 113.602877 114.997149 
+C 112.312465 110.461823 110.295585 106.165433 107.63078 102.275298 
+C 104.965974 98.385162 101.688292 94.952442 97.925377 92.11082 
+C 94.162462 89.269198 89.963803 87.056048 85.492912 85.557556 
+C 81.022021 84.059064 76.337698 83.29494 71.622367 83.29494 
+L 71.622367 126.941634 
+z
+" style="fill: #d95b56; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 71.622367 83.29494 
+C 63.50519 83.29494 55.546707 85.559323 48.645344 89.832467 
+C 41.743981 94.10561 36.169587 100.220429 32.551449 107.486628 
+L 71.622367 126.941634 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2"/>
+   <g id="text_1">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="71.622367" y="198.796892" transform="rotate(-0 71.622367 198.796892)">82%</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="71.622367" y="217.201958" transform="rotate(-0 71.622367 217.201958)">14 of 17</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="71.622367" y="66.383266" transform="rotate(-0 71.622367 66.383266)">C1</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_4">
+    <path d="M 187.819239 162.252551 
+C 193.391398 166.300961 199.843506 168.973511 206.646275 170.050964 
+C 213.449045 171.128417 220.411227 170.580481 226.961693 168.452106 
+C 233.512158 166.323731 239.466751 162.674752 244.336996 157.804507 
+C 249.207241 152.934262 252.85622 146.979669 254.984595 140.429204 
+C 257.11297 133.878739 257.660906 126.916556 256.583453 120.113786 
+C 255.506 113.311017 252.83345 106.858909 248.78504 101.286751 
+C 244.736629 95.714592 239.426174 91.179034 233.289307 88.052145 
+C 227.15244 84.925255 220.361689 83.29494 213.474122 83.29494 
+L 213.474122 126.941634 
+z
+" style="fill: #c67200; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 213.474122 83.29494 
+C 204.258278 83.29494 195.275014 86.213779 187.819239 91.630716 
+C 180.363465 97.047654 174.811502 104.689274 171.96365 113.454063 
+C 169.115797 122.218852 169.115797 131.664415 171.96365 140.429204 
+C 174.811502 149.193993 180.363465 156.835613 187.819239 162.252551 
+L 213.474122 126.941634 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_3"/>
+   <g id="matplotlib.axis_4"/>
+   <g id="text_4">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="213.474122" y="198.796892" transform="rotate(-0 213.474122 198.796892)">60%</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="213.474122" y="217.201958" transform="rotate(-0 213.474122 217.201958)">6 of 10</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="213.474122" y="66.383266" transform="rotate(-0 213.474122 66.383266)">C2</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_6">
+    <path d="M 398.959827 125.886966 
+C 398.684624 114.501213 393.963602 103.663506 385.813589 95.708105 
+C 377.663576 87.752704 366.714956 83.29494 355.325878 83.29494 
+L 355.325878 126.941634 
+z
+" style="fill: #ba7b00; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 355.325878 83.29494 
+C 351.011051 83.29494 346.719976 83.934773 342.592841 85.193536 
+C 338.465706 86.452299 334.547948 88.316133 330.967558 90.724149 
+C 327.387169 93.132165 324.183566 96.057851 321.46141 99.405626 
+C 318.739254 102.753401 316.528515 106.486407 314.901416 110.48269 
+C 313.274317 114.478974 312.248772 118.694536 311.858285 122.991657 
+C 311.467798 127.288778 311.716668 131.620148 312.596765 135.844265 
+C 313.476862 140.068381 314.978496 144.138738 317.052609 147.922358 
+C 319.126723 151.705979 321.75048 155.161207 324.838166 158.175162 
+C 327.925851 161.189118 331.44347 163.728618 335.276104 165.7107 
+C 339.108739 167.692781 343.214192 169.095621 347.458341 169.873391 
+C 351.702491 170.65116 356.03861 170.795295 360.325041 170.301088 
+C 364.611472 169.80688 368.801022 168.679771 372.756821 166.956582 
+C 376.712621 165.233393 380.391118 162.933096 383.672138 160.13084 
+C 386.953158 157.328584 389.800578 154.055221 392.121375 150.417691 
+C 394.442172 146.78016 396.210795 142.818508 397.369463 138.662162 
+C 398.528132 134.505815 399.06409 130.200533 398.959827 125.886966 
+L 355.325878 126.941634 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_5"/>
+   <g id="matplotlib.axis_6"/>
+   <g id="text_7">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="355.325878" y="198.796892" transform="rotate(-0 355.325878 198.796892)">25%</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="355.325878" y="217.201958" transform="rotate(-0 355.325878 217.201958)">16 of 65</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="355.325878" y="66.383266" transform="rotate(-0 355.325878 66.383266)">C3</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_8">
+    <path d="M 459.378487 148.764981 
+C 463.208999 155.399622 468.719644 160.910267 475.354286 164.740779 
+C 481.988928 168.571292 489.516608 170.588327 497.177633 170.588327 
+C 504.838657 170.588327 512.366338 168.571292 519.00098 164.740779 
+C 525.635622 160.910267 531.146266 155.399622 534.976778 148.764981 
+C 538.807291 142.130339 540.824327 134.602658 540.824327 126.941634 
+C 540.824327 119.280609 538.807291 111.752929 534.976778 105.118287 
+C 531.146266 98.483645 525.635622 92.973 519.00098 89.142488 
+C 512.366338 85.311976 504.838657 83.29494 497.177633 83.29494 
+L 497.177633 126.941634 
+z
+" style="fill: #ac8300; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 497.177633 83.29494 
+C 489.516608 83.29494 481.988928 85.311976 475.354286 89.142488 
+C 468.719644 92.973 463.208999 98.483645 459.378487 105.118287 
+C 455.547975 111.752929 453.530939 119.280609 453.530939 126.941634 
+C 453.530939 134.602658 455.547975 142.130339 459.378487 148.764981 
+L 497.177633 126.941634 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_7"/>
+   <g id="matplotlib.axis_8"/>
+   <g id="text_10">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="497.177633" y="198.796892" transform="rotate(-0 497.177633 198.796892)">67%</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="497.177633" y="217.201958" transform="rotate(-0 497.177633 217.201958)">8 of 12</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="497.177633" y="66.383266" transform="rotate(-0 497.177633 66.383266)">C4</text>
+   </g>
+  </g>
+  <g id="axes_5">
+   <g id="patch_10">
+    <path d="M 109.421513 294.035019 
+C 105.591001 287.400378 100.080356 281.889733 93.445714 278.059221 
+C 86.811072 274.228708 79.283392 272.211673 71.622367 272.211673 
+L 71.622367 315.858366 
+z
+" style="fill: #749800; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 71.622367 272.211673 
+C 66.850654 272.211673 62.111076 272.99418 57.592597 274.527997 
+C 53.074119 276.061814 48.837598 278.326281 45.051944 281.231116 
+C 41.266289 284.135951 37.982489 287.642028 35.331468 291.609563 
+C 32.680446 295.577097 30.697909 299.95265 29.462898 304.561771 
+C 28.227888 309.170892 27.757039 313.9515 28.069124 318.712997 
+C 28.381209 323.474493 29.472025 328.152745 31.29808 332.561233 
+C 33.124136 336.969721 35.660836 341.049068 38.807045 344.636631 
+C 41.953254 348.224195 45.666596 351.271656 49.79902 353.657512 
+C 53.931445 356.043369 58.427294 357.735486 63.10732 358.666401 
+C 67.787346 359.597316 72.588514 359.75449 77.319404 359.131657 
+C 82.050294 358.508823 86.647187 357.114371 90.926806 355.003896 
+C 95.206426 352.893422 99.11113 350.09535 102.485241 346.72124 
+C 105.859351 343.347129 108.657423 339.442425 110.767897 335.162805 
+C 112.878372 330.883186 114.272824 326.286293 114.895658 321.555403 
+C 115.518491 316.824513 115.361317 312.023345 114.430402 307.343319 
+C 113.499487 302.663293 111.80737 298.167444 109.421513 294.035019 
+L 71.622367 315.858366 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_9"/>
+   <g id="matplotlib.axis_10"/>
+   <g id="text_13">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="71.622367" y="387.713625" transform="rotate(-0 71.622367 387.713625)">17%</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="71.622367" y="406.118691" transform="rotate(-0 71.622367 406.118691)">23 of 138</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="71.622367" y="255.299999" transform="rotate(-0 71.622367 255.299999)">C5</text>
+   </g>
+  </g>
+  <g id="axes_6">
+   <g id="patch_12">
+    <path d="M 257.120816 315.858366 
+C 257.120816 310.126735 255.99181 304.450837 253.79841 299.1555 
+C 251.605009 293.860163 248.389871 289.048369 244.336996 284.995493 
+C 240.28412 280.942618 235.472326 277.72748 230.176989 275.534079 
+C 224.881652 273.340679 219.205754 272.211673 213.474122 272.211673 
+C 207.742491 272.211673 202.066593 273.340679 196.771256 275.534079 
+C 191.475919 277.72748 186.664125 280.942618 182.611249 284.995493 
+C 178.558374 289.048369 175.343236 293.860163 173.149835 299.1555 
+C 170.956435 304.450837 169.827429 310.126735 169.827429 315.858366 
+C 169.827429 321.589998 170.956435 327.265896 173.149835 332.561233 
+C 175.343236 337.85657 178.558374 342.668364 182.611249 346.72124 
+C 186.664125 350.774115 191.475919 353.989253 196.771256 356.182654 
+C 202.066593 358.376054 207.742491 359.50506 213.474122 359.50506 
+C 219.205754 359.50506 224.881652 358.376054 230.176989 356.182654 
+C 235.472326 353.989253 240.28412 350.774115 244.336996 346.72124 
+C 248.389871 342.668364 251.605009 337.85657 253.79841 332.561233 
+C 255.99181 327.265896 257.120816 321.589998 257.120816 315.858366 
+M 213.474122 315.858366 
+z
+" style="fill: #e6e6e3"/>
+   </g>
+   <g id="matplotlib.axis_11"/>
+   <g id="matplotlib.axis_12"/>
+   <g id="text_16">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="213.474122" y="387.713625" transform="rotate(-0 213.474122 387.713625)">0%</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="213.474122" y="406.118691" transform="rotate(-0 213.474122 406.118691)">0 of 21</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="213.474122" y="255.299999" transform="rotate(-0 213.474122 255.299999)">C6</text>
+   </g>
+  </g>
+  <g id="axes_7">
+   <g id="patch_13">
+    <path d="M 398.823496 319.462682 
+C 399.321893 313.447927 398.567354 307.394663 396.607673 301.686308 
+C 394.647992 295.977953 391.525438 290.73763 387.437794 286.297265 
+C 383.35015 281.8569 378.385584 278.312268 372.858555 275.887888 
+C 367.331526 273.463509 361.361246 272.211673 355.325878 272.211673 
+L 355.325878 315.858366 
+z
+" style="fill: #009ec6; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 355.325878 272.211673 
+C 346.847923 272.211673 338.550858 274.681816 331.453399 279.318817 
+C 324.355939 283.955819 318.760955 290.561804 315.3554 298.325689 
+C 311.949844 306.089574 310.879042 314.680049 312.274468 323.042376 
+C 313.669893 331.404703 317.471999 339.182034 323.213961 345.419468 
+C 328.955924 351.656902 336.392716 356.088268 344.611248 358.169483 
+C 352.829779 360.250698 361.47934 359.892949 369.497936 357.140162 
+C 377.516532 354.387375 384.561984 349.357018 389.769252 342.666721 
+C 394.976519 335.976423 398.123392 327.91168 398.823496 319.462682 
+L 355.325878 315.858366 
+z
+" style="fill: #e6e6e3; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_13"/>
+   <g id="matplotlib.axis_14"/>
+   <g id="text_19">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="355.325878" y="387.713625" transform="rotate(-0 355.325878 387.713625)">26%</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="355.325878" y="406.118691" transform="rotate(-0 355.325878 406.118691)">5 of 19</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="355.325878" y="255.299999" transform="rotate(-0 355.325878 255.299999)">C7</text>
+   </g>
+  </g>
+  <g id="axes_8">
+   <g id="patch_15">
+    <path d="M 540.824327 315.858366 
+C 540.824327 310.126735 539.69532 304.450837 537.50192 299.1555 
+C 535.308519 293.860163 532.093381 289.048369 528.040506 284.995493 
+C 523.98763 280.942618 519.175836 277.72748 513.880499 275.534079 
+C 508.585162 273.340679 502.909264 272.211673 497.177633 272.211673 
+C 491.446001 272.211673 485.770103 273.340679 480.474766 275.534079 
+C 475.179429 277.72748 470.367635 280.942618 466.314759 284.995493 
+C 462.261884 289.048369 459.046746 293.860163 456.853346 299.1555 
+C 454.659945 304.450837 453.530939 310.126735 453.530939 315.858366 
+C 453.530939 321.589998 454.659945 327.265896 456.853346 332.561233 
+C 459.046746 337.85657 462.261884 342.668364 466.314759 346.72124 
+C 470.367635 350.774115 475.179429 353.989253 480.474766 356.182654 
+C 485.770103 358.376054 491.446001 359.50506 497.177633 359.50506 
+C 502.909264 359.50506 508.585162 358.376054 513.880499 356.182654 
+C 519.175836 353.989253 523.98763 350.774115 528.040506 346.72124 
+C 532.093381 342.668364 535.308519 337.85657 537.50192 332.561233 
+C 539.69532 327.265896 540.824327 321.589998 540.824327 315.858366 
+M 497.177633 315.858366 
+z
+" style="fill: #e6e6e3"/>
+   </g>
+   <g id="matplotlib.axis_15"/>
+   <g id="matplotlib.axis_16"/>
+   <g id="text_22">
+    <text style="font-size: 13px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="497.177633" y="387.713625" transform="rotate(-0 497.177633 387.713625)">0%</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #6b6b6b" x="497.177633" y="406.118691" transform="rotate(-0 497.177633 406.118691)">0 of 7</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 11px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: middle; fill: #1a1a1a" x="497.177633" y="255.299999" transform="rotate(-0 497.177633 255.299999)">C8</text>
+   </g>
+  </g>
+  <g id="text_25">
+   <text style="font-size: 12px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: start; fill: #1a1a1a" x="31.284" y="20.188125" transform="rotate(-0 31.284 20.188125)">Symptomatic share of each consensus cluster</text>
+  </g>
+  <g id="text_26">
+   <text style="font-size: 9px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: start; fill: #6b6b6b" x="31.284" y="36.3096" transform="rotate(-0 31.284 36.3096)">binary clinical label; wedge colour is the cluster. Cohort rate 24.9% (72 of 289)</text>
+  </g>
+  <g id="legend_1">
+   <g id="patch_16">
+    <path d="M 177.243711 426.654173 
+L 196.243711 426.654173 
+L 196.243711 420.004173 
+L 177.243711 420.004173 
+z
+" style="fill: #9a9a9a"/>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: start; fill: #1a1a1a" x="203.843711" y="426.654173" transform="rotate(-0 203.843711 426.654173)">symptomatic</text>
+   </g>
+   <g id="patch_17">
+    <path d="M 284.562539 426.654173 
+L 303.562539 426.654173 
+L 303.562539 420.004173 
+L 284.562539 420.004173 
+z
+" style="fill: #e6e6e3"/>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Serif', 'Bitstream Vera Serif', 'Computer Modern Roman', 'New Century Schoolbook', 'Century Schoolbook L', 'Utopia', 'ITC Bookman', 'Bookman', 'Nimbus Roman No9 L', 'Times New Roman', 'Times', 'Palatino', 'Charter', serif; text-anchor: start; fill: #1a1a1a" x="311.162539" y="426.654173" transform="rotate(-0 311.162539 426.654173)">not symptomatic</text>
+   </g>
+  </g>
+ </g>
+</svg>

@@ -1,11 +1,12 @@
 """
 Step 2 -- fit one model per k, then take the consensus across k.
 
-One fit per k from a fixed seed. Replicate fits at the same k are a separate
-problem and deliberately out of scope: they disagree, and on two real tables
-their disagreement is a continuum with no discrete modes to choose between, so
-"the model at this k" has no obvious representative. ``modes.py`` holds the
-machinery for when that is picked up.
+One fit per k from a fixed seed. Replicate runs at one k fitted elsewhere --
+ADMIXTURE or STRUCTURE replicates -- can sit beside the W tables as
+``results/W/W_{k}_{run}.csv``; ``sweep(base)`` then finds their modes, with
+pong's method unless ``mode_method="clumppling"``, takes each k's major mode
+as that k's W, and records the modes in ``results/modes.json``. ``modes.py``
+holds the machinery.
 
 The consensus here is **across k**, which is a different thing: each k's
 co-membership has the share expected by chance removed before the k values are
@@ -20,6 +21,7 @@ import os
 import pickle
 import re
 import time
+import warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
 from typing import Callable, Iterable
@@ -28,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 from . import mallet as _mallet
-from .cache import _ks_on_disk, _report_convergence, load_W
+from .cache import _ks_on_disk, _report_convergence, _runs_on_disk, load_runs, load_W
 from .prep import load_features, load_manifest
 
 __all__ = ["sweep", "verify_pass_loop"]
@@ -370,15 +372,16 @@ def sweep(base_directory: str,
           noise_threshold: float = 0.0,
           workers: int | None = None,
           force: bool = False,
+          mode_method: str = "pong",
+          mode_params: dict | None = None,
           verbose: bool = True,
           **fit_params) -> dict:
     """
     Fit one model per k, then take the consensus across k.
 
-    One fit per k, from a fixed seed. Replicate fits at the same k are a
-    separate problem -- they disagree, and on two real tables their
-    disagreement forms a continuum with no discrete modes to choose between --
-    and this does not attempt it. See *Still open* in ``API_lda4microbiome.md``.
+    One fit per k, from a fixed seed. This does not fit replicates; replicate
+    runs made elsewhere are found and grouped into modes (``mode_method``,
+    below).
 
     The consensus is **across k**, which is a different thing: each k's
     co-membership has the share expected by chance removed before the k values
@@ -450,7 +453,35 @@ def sweep(base_directory: str,
             ``workers=1`` fits in-process with no pool at all, which is the way
             out of any context where ``spawn`` cannot re-import the calling
             module -- a REPL, a piped script, some notebook setups.
-        force: refit k values already on disk.
+        force: refit k values already on disk. A k with replicate runs is
+            never fitted: its W is taken from the runs.
+        mode_method: how the modes of **replicate runs** are found --
+            ``"pong"`` (default) or ``"clumppling"``. Replicate runs are
+            several runs at one k (ADMIXTURE or STRUCTURE runs, say) saved as
+            ``results/W/W_{k}_{run}.csv``. At every k that has them, their
+            modes are found with that published method (see
+            :func:`~stripesankey.mode_analysis`), the **major mode's
+            representative** is copied to ``W_{k}.csv`` -- the one run per k
+            the sweep over k uses, which you would otherwise pick by hand from
+            pong's or Clumppling's output -- and every run's mode is written to
+            ``results/modes.json``. The table is printed;
+            :func:`~stripesankey.mode_report` reads it back, and
+            ``stripesankey(base, modes_at=k)`` draws the modes at one k.
+            A folder with no replicates is swept as before, one W per k.
+
+            pong is the default because it works from 2 runs. Clumppling's
+            default Tracy-Widom pre-test needs about 12 runs: below that it
+            puts every run in one mode (measured; see
+            :func:`~stripesankey.mode_analysis`).
+
+            A ``W_{k}.csv`` that is none of the replicates beside it is not
+            overwritten: sweep stops and says so. Rename it ``W_{k}_<label>.csv``
+            to count it as one more run.
+        mode_params: the method's own settings, e.g. ``{"sim_threshold":
+            0.95}`` for pong or ``{"test_comm": False, "res": 1.05}`` for
+            Clumppling; see :func:`~stripesankey.mode_analysis`. Changing the
+            method or its settings refits nothing: ``sweep(base,
+            mode_method="clumppling")`` takes seconds.
         **fit_params: override the fitting budget -- ``lda_gensim``:
             ``max_passes``, ``iterations``, ``alpha``, ``eta``; ``lda_mallet``:
             ``max_iter``, ``alpha``, ``beta``, ``optimize_interval``,
@@ -467,7 +498,30 @@ def sweep(base_directory: str,
 
     Returns the ``run_info`` dict.
     """
+    from .modes import _mode_params
     res = os.path.join(base_directory, "results")
+    mode_settings = _mode_params(mode_method, mode_params)   # checked up front
+    replicated = _runs_on_disk(base_directory)
+    if k_range is not None:
+        wanted = {int(k) for k in k_range}
+        replicated = {k: v for k, v in replicated.items() if k in wanted}
+    modes_path = os.path.join(res, "modes.json")
+    if replicated:
+        mode_record = _take_major_modes(base_directory, replicated, mode_method,
+                                        mode_params, mode_settings)
+        with open(modes_path, "w") as f:
+            json.dump(mode_record, f, indent=2)
+        if verbose:
+            _print_modes(mode_record)
+    else:
+        if mode_method != "pong" or mode_params is not None:
+            raise FileNotFoundError(
+                f"mode_method= and mode_params= say how the modes of replicate "
+                f"runs are found, and {res}/W has none"
+                + (f" at k={sorted(wanted)}" if k_range is not None else "")
+                + ": save several runs at one k as W_<k>_<run>.csv")
+        if os.path.exists(modes_path):     # left by a sweep that had replicates
+            os.remove(modes_path)
     on_disk = _ks_on_disk(base_directory)
     if k_range is None:
         if not on_disk:
@@ -533,7 +587,8 @@ def sweep(base_directory: str,
         rel_tol = _REL_TOL.get(backend, _REL_TOL["lda_gensim"])
     params = {**budget, "rel_tol": rel_tol, "factory": factory}
 
-    todo = k_list if force else [k for k in k_list if k not in on_disk]
+    todo = [k for k in (k_list if force else [k for k in k_list if k not in on_disk])
+            if k not in replicated]
     if todo:
         try:
             manifest = load_manifest(base_directory)
@@ -562,7 +617,9 @@ def sweep(base_directory: str,
 
     workers = workers or min(os.cpu_count() or 1, 10)
     diags: list[dict] = []
-    lcs = lambda n: [f"LC{i}" for i in range(n)]
+    # Counted from 1, as the figure captions are: column `LC3` is the node
+    # captioned "LC3".
+    lcs = lambda n: [f"LC{i}" for i in range(1, n + 1)]
 
     t0 = time.perf_counter()
     if todo and workers == 1:
@@ -610,6 +667,11 @@ def sweep(base_directory: str,
     Q = mrc.consensus_affinity({k: df.to_numpy() for k, df in Ws.items()})
     labels = np.asarray(mrc.cluster_from_affinity(
         Q, resolution=resolution, noise_threshold=noise_threshold))
+    # Number the clusters in the order the legend tree lists them, top to
+    # bottom -- the order the lineage palette walks from red to blue -- so C1
+    # is the top, reddest leaf and the highest id the bluest. The figure
+    # recomputes the tree from these labels and gets the same order back.
+    labels = mrc.renumber_by_tree_position(Q, labels)
     # Q itself is not stored: it is N x N (47 MB at 2,400 samples) and
     # recomputable from W in a second. The labels are what the figures read.
     consensus = {
@@ -661,6 +723,7 @@ def sweep(base_directory: str,
     })
     info_path = os.path.join(res, "run_info.json")
     old = json.load(open(info_path)) if os.path.exists(info_path) and not force else {}
+    old.pop("modes", None)      # kept in modes.json now, not here
     # With nothing fitted here, the run that wrote the W tables on disk still
     # describes them, so its record stands; tables saved from elsewhere have
     # no record, and are marked as such.
@@ -673,6 +736,89 @@ def sweep(base_directory: str,
 
     _report_convergence(run_info, verbose=verbose)
     return run_info
+
+
+def _take_major_modes(base_directory, replicated, mode_method, mode_params,
+                      mode_settings) -> dict:
+    """
+    At every k with replicate runs, find the modes and copy the major mode's
+    representative to ``W_{k}.csv``. Returns the ``results/modes.json`` record.
+
+    The copy is byte for byte: ``W_{k}.csv`` *is* that run, not a re-save of
+    it, so nothing about the run changes on the way into the sweep.
+    """
+    import filecmp
+    import shutil
+
+    from .modes import _record, _single_record, mode_analysis
+
+    wdir = os.path.join(base_directory, "results", "W")
+    # Every check before any copy, so a refusal leaves the folder as it was.
+    for k, runs in replicated.items():
+        dst = os.path.join(wdir, f"W_{k}.csv")
+        if os.path.exists(dst) and not any(
+                filecmp.cmp(dst, os.path.join(wdir, f"W_{k}_{r}.csv"), shallow=False)
+                for r in runs):
+            raise ValueError(
+                f"results/W/W_{k}.csv is none of the replicate runs beside it "
+                f"(W_{k}_<run>.csv). At a k with replicates, sweep writes "
+                f"W_{k}.csv itself, as the major mode's representative, and "
+                f"does not overwrite a table it did not take from them. Rename "
+                f"it W_{k}_<label>.csv to count it as one more run, or move it "
+                f"out of results/W/.")
+    record = {"method": mode_method, "params": mode_settings, "k": {}}
+    for k in sorted(replicated):
+        runs = load_runs(base_directory, k)
+        if len(runs) == 1:
+            rec = _single_record(next(iter(runs)))
+        else:
+            with warnings.catch_warnings():
+                # said once, per k, in the table `_print_modes` prints
+                warnings.filterwarnings("ignore", message="clumppling: the Tracy-Widom")
+                rec = _record(mode_analysis(runs, mode_method=mode_method,
+                                            mode_params=mode_params, k=k,
+                                            cluster=False, verbose=False))
+        shutil.copyfile(
+            os.path.join(wdir, f"W_{k}_{rec['representatives']['1']}.csv"),
+            os.path.join(wdir, f"W_{k}.csv"))
+        record["k"][str(k)] = rec
+    return record
+
+
+def _print_modes(record) -> None:
+    """The mode table ``sweep`` prints: which k has how many modes."""
+    from .cache import _mode_table
+
+    t = _mode_table(record)
+    p = record["params"]
+    how = (f"{p['dist_metric']} similarity > {p['sim_threshold']}"
+           if record["method"] == "pong" else
+           f"res {p['res']}, Tracy-Widom test {'on' if p['test_comm'] else 'off'}")
+    print(f"[sweep] replicate runs at k={list(t.index)} -> modes by "
+          f"{record['method']} ({how}); W_<k>.csv = the major mode's "
+          f"representative:")
+    show = t[["n_runs", "n_modes", "sizes", "representative"]].rename(
+        columns={"n_runs": "runs", "n_modes": "modes",
+                 "representative": "W_<k>.csv"})
+    print("\n".join("    " + line for line in show.to_string().splitlines()))
+    for k in t.index[t["major_tied"]]:
+        print(f"[sweep] k={k}: the two largest modes are the same size "
+              f"({t.loc[k, 'sizes']}), so M1 -- and W_{k}.csv -- was decided by "
+              f"run order, not by the runs")
+    few = t.index[(t["n_modes"] == 1) & (t["n_runs"] > 2) & (t["n_runs"] < 12)]
+    if record["method"] == "clumppling" and p["test_comm"] and len(few):
+        print(f"[sweep] k={list(few)}: one mode may only mean too few runs -- "
+              f"clumppling's Tracy-Widom test needs about 12 per k to find any. "
+              f"Its authors use mode_params={{'test_comm': False, 'res': 1.05}} "
+              f"on 8 runs.")
+    multi = t[t["n_modes"] > 1]
+    if len(multi):
+        print(f"[sweep] modes in results/modes.json; ss.mode_report(base) for "
+              f"the table, ss.stripesankey(base, modes_at="
+              f"{int(multi['n_modes'].idxmax())}) to draw them")
+    else:
+        print("[sweep] one mode at every k: the runs agree. Recorded in "
+              "results/modes.json; ss.mode_report(base) for the table")
 
 
 def _presence_texts(features: pd.DataFrame) -> list[list[str]]:

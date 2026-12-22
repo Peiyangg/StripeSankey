@@ -118,28 +118,32 @@ Replicate runs at one *k*
 -------------------------
 
 For several runs of a model at the same *k* (for instance ADMIXTURE
-replicates): how similar the runs are, and whether they fall into distinct
-modes. The k-sweep does not use these.
+replicates), saved as ``results/W/W_{k}_{run}.csv``: which runs fall into the
+same mode, by the method of pong (the default) or of Clumppling
+(``mode_method="clumppling"``). From a base folder, ``sweep(base)`` finds them
+and takes each *k*'s major mode as its ``W_{k}``, ``mode_report(base)`` lists
+how many modes each *k* has, and ``stripesankey(base, modes_at=k)`` draws the
+modes at one *k*. The other functions below are for runs held in memory.
 
 .. autosummary::
 
+   mode_report
+   load_runs
    mode_analysis
    modestripe
-   run_similarity
-   detect_modes
-   widest_gap
-   consensus_from_runs
+   pong_modes
    clumppling_modes
+   consensus_from_runs
    load_pong_filemap
    ModeAnalysis
 
+.. autofunction:: mode_report
+.. autofunction:: load_runs
 .. autofunction:: mode_analysis
 .. autofunction:: modestripe
-.. autofunction:: run_similarity
-.. autofunction:: detect_modes
-.. autofunction:: widest_gap
-.. autofunction:: consensus_from_runs
+.. autofunction:: pong_modes
 .. autofunction:: clumppling_modes
+.. autofunction:: consensus_from_runs
 .. autofunction:: load_pong_filemap
 
 .. autoclass:: ModeAnalysis

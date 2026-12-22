@@ -10,6 +10,14 @@ sample-side matrix of ``X ~ W . H``, as the paper and sklearn both name it::
     sweep(base)               only the consensus, over W tables already there
     stripesankey(base, ...)   draw it
 
+Replicate runs at one k (``results/W/W_{k}_{run}.csv``) are grouped into modes
+by ``sweep`` itself, with pong's published method -- or Clumppling's, with
+``mode_method="clumppling"``::
+
+    sweep(base)                      each k's modes; its major mode -> W_{k}
+    mode_report(base)                which k has how many modes
+    stripesankey(base, modes_at=6)   the modes at k=6, as columns
+
 Two views, one layout::
 
     stripesankey   each census column coloured by consensus cluster
@@ -19,13 +27,14 @@ Two views, one layout::
 at a given height in one render is the same bar in the other.
 """
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 
 # --- the pipeline: prepare -> sweep -> read it back -> draw ---------------
 from .prep import validate_tables, prepare, load_manifest, load_features
 from .fit import sweep, verify_pass_loop
-from .cache import (load_W, load_H, load_run_info, load_consensus,
-                    load_topic_diff, load_ll, convergence_report, unsettled_k)
+from .cache import (load_W, load_runs, load_H, load_run_info, load_consensus,
+                    load_topic_diff, load_ll, convergence_report, unsettled_k,
+                    mode_report)
 
 from .api import stripesankey, metasankey, build_sankey_data, cluster_lineage
 from .stripesankey import StripeSankeyInline, hardstripe, save_widget_html
@@ -41,19 +50,17 @@ from .mr_consensus import (
     lineage_palette,
     coherent_cluster_palette,
 )
-# Replicate-run analysis: run-to-run similarity, mode detection, the run-axis
-# figure. Not reached by the k-sweep, which fits one model per k -- see
-# API_stripesankey.md, "What moves in".
+# Replicate runs at one k: modes by pong's or Clumppling's published method
+# (`mode_method`), and the mode-axis figure.
 from .modes import (
+    MODE_METHODS,
     mode_analysis,
     modestripe,
-    run_similarity,
-    detect_modes,
-    widest_gap,
     consensus_from_runs,
     load_pong_filemap,
     ModeAnalysis,
 )
+from .pong import pong_modes
 from .clumppling import clumppling_modes
 
 __all__ = [
@@ -63,6 +70,7 @@ __all__ = [
     "sweep",
     "verify_pass_loop",
     "load_W",
+    "load_runs",
     "load_H",
     "load_run_info",
     "load_consensus",
@@ -72,6 +80,7 @@ __all__ = [
     "load_features",
     "convergence_report",
     "unsettled_k",
+    "mode_report",
     # the figures
     "stripesankey",
     "metasankey",
@@ -91,13 +100,12 @@ __all__ = [
     "coarse_sizes",
     "lineage_palette",
     "coherent_cluster_palette",
+    "MODE_METHODS",
     "mode_analysis",
     "modestripe",
-    "run_similarity",
-    "detect_modes",
-    "widest_gap",
     "consensus_from_runs",
     "load_pong_filemap",
     "ModeAnalysis",
+    "pong_modes",
     "clumppling_modes",
 ]

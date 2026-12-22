@@ -11,6 +11,14 @@ to draw a sweep, whether it was fitted here or elsewhere.
 metadata, and the colour controls (``gradient``, ``cluster_colors``,
 ``cluster_legend``) apply only to the cluster-lineage view. Two signatures make
 that a fact the caller can see, instead of a runtime warning.
+
+Both also draw the **modes** at one k in place of the sweep over k:
+``modes_at=6`` draws the modes ``sweep`` found among the replicate runs at k=6
+(``results/W/W_6_{run}.csv``), one column per mode. They are read from
+``results/modes.json``, not detected again, so the figure shows the modes the
+sweep reported. The colours, the legend tree and the node order still come from
+the sweep's consensus, so a mode column and the sweep's column at that k are
+read the same way.
 """
 
 from __future__ import annotations
@@ -22,7 +30,8 @@ from typing import Iterable, Mapping
 import numpy as np
 import pandas as pd
 
-from .cache import _report_convergence, load_consensus, load_run_info, load_W
+from .cache import (_load_modes, _report_convergence, _runs_on_disk,
+                    load_consensus, load_run_info, load_runs, load_W)
 from .cluster_dendrogram import dendrogram_layout
 from .mr_consensus import (
     cluster_from_affinity,
@@ -31,6 +40,7 @@ from .mr_consensus import (
     coarse_sizes,
     coherent_cluster_palette,
     consensus_affinity,
+    renumber_by_tree_position,
 )
 from .stripesankey import StripeSankeyInline
 
@@ -69,6 +79,8 @@ def _consensus(W_by_k, ks, resolution=0.0, noise_threshold=0.0):
     Q = consensus_affinity({k: W_by_k[k].to_numpy() for k in ks})
     labels = np.asarray(cluster_from_affinity(Q, resolution=resolution,
                                               noise_threshold=noise_threshold))
+    # numbered top-to-bottom in the legend tree (red to blue), as `sweep` does
+    labels = renumber_by_tree_position(Q, labels)
     index = W_by_k[ks[0]].index
     return {str(s): int(l) for s, l in zip(index, labels)}, Q, labels
 
@@ -100,6 +112,15 @@ def cluster_lineage(Q, labels):
     return palette, legend
 
 
+def _as_s2c(clusters) -> dict:
+    """Any accepted form of ``clusters`` -> ``{sample id (str): int}``."""
+    if isinstance(clusters, pd.Series):
+        return {str(s): int(c) for s, c in clusters.items()}
+    if isinstance(clusters, dict) and "sample_to_cluster" in clusters:
+        return {str(s): int(c) for s, c in clusters["sample_to_cluster"].items()}
+    return {str(s): int(c) for s, c in dict(clusters).items()}
+
+
 def build_sankey_data(W_by_k: Mapping, clusters: Mapping | pd.Series | None = None,
                       *, resolution: float = 0.0,
                       noise_threshold: float = 0.0) -> dict:
@@ -112,12 +133,8 @@ def build_sankey_data(W_by_k: Mapping, clusters: Mapping | pd.Series | None = No
     ks = _check(W_by_k)
     if clusters is None:
         s2c = _consensus(W_by_k, ks, resolution, noise_threshold)[0]
-    elif isinstance(clusters, pd.Series):
-        s2c = {str(s): int(c) for s, c in clusters.items()}
-    elif isinstance(clusters, dict) and "sample_to_cluster" in clusters:
-        s2c = {str(s): int(c) for s, c in clusters["sample_to_cluster"].items()}
     else:
-        s2c = {str(s): int(c) for s, c in dict(clusters).items()}
+        s2c = _as_s2c(clusters)
 
     return {
         # `theta` is the widget's own wire name for this matrix, kept for
@@ -188,7 +205,8 @@ def _load_sweep(base_directory, clusters, exclude_unsettled):
             f"{base_directory} has no finished sweep: results/run_info.json and "
             "results/consensus.json are written by ss.sweep(base) -- which, for "
             "W tables saved from elsewhere, computes the consensus without "
-            "fitting anything.") from None
+            "fitting anything; with replicate runs (W_<k>_<run>.csv) it "
+            "first finds their modes.") from None
     ks = sorted(int(k) for k in info["k_list"])
 
     if exclude_unsettled:
@@ -221,20 +239,12 @@ def _load_sweep(base_directory, clusters, exclude_unsettled):
 def _common(W_by_k, clusters, k_list, metadata_df, hover_field, figsize, dpi,
             want_lineage=False):
     data = build_sankey_data(W_by_k, clusters)
-    lineage = None
-    if want_lineage:
-        # Built from whatever labels are actually being drawn, not only from a
-        # consensus computed here -- supplying your own `clusters` must not cost
-        # you the coherent legend, or the widget falls back to its own
-        # cosine-distance tree and the legend stops matching the ribbons.
-        ks = sorted(int(k) for k in data["k_range"])
-        index = W_by_k[ks[0]].index
-        s2c = data["clusters"]["sample_to_cluster"]
-        labels = np.asarray([s2c.get(str(i), -1) for i in index])
-        if len({c for c in labels if c >= 0}) >= 2:
-            # Q is N x N -- it stays local and never goes near a traitlet.
-            Q = consensus_affinity({k: W_by_k[k].to_numpy() for k in ks})
-            lineage = cluster_lineage(Q, labels)
+    # Built from whatever labels are actually being drawn, not only from a
+    # consensus computed here -- supplying your own `clusters` must not cost
+    # you the coherent legend, or the widget falls back to its own
+    # cosine-distance tree and the legend stops matching the ribbons.
+    lineage = (_lineage(W_by_k, data["clusters"]["sample_to_cluster"])
+               if want_lineage else None)
     shown = sorted(int(k) for k in (k_list if k_list is not None else data["k_range"]))
     unknown = set(shown) - set(data["k_range"])
     if unknown:
@@ -245,9 +255,87 @@ def _common(W_by_k, clusters, k_list, metadata_df, hover_field, figsize, dpi,
             int(figsize[1] * dpi), lineage)
 
 
+def _lineage(W_by_k, s2c):
+    """``cluster_lineage`` for the labels being drawn, over the sweep's ``Q``."""
+    ks = sorted(W_by_k)
+    index = W_by_k[ks[0]].index
+    labels = np.asarray([s2c.get(str(i), -1) for i in index])
+    if len({c for c in labels if c >= 0}) < 2:
+        return None
+    # Q is N x N -- it stays local and never goes near a traitlet.
+    Q = consensus_affinity({k: W_by_k[k].to_numpy() for k in ks})
+    return cluster_lineage(Q, labels)
+
+
+def _mode_view(base_directory, k, clusters, exclude_unsettled, metadata_df,
+               hover_field, figsize, dpi, want_lineage=False):
+    """
+    The modes at one k as the figure's columns, in place of the sweep over k.
+
+    The modes are the ones ``sweep`` found and recorded in
+    ``results/modes.json``; each is drawn as its representative run (what pong
+    draws), and the columns are ordered so the modes the method finds most
+    alike sit side by side. Colours, legend and node order come from the
+    sweep's consensus -- the clusters drawn are the ones the sweep figure draws
+    -- so a mode column is read exactly as a k column is.
+    """
+    from .modes import _from_record
+
+    record = _load_modes(base_directory)
+    have = sorted(int(x) for x in (record or {"k": {}})["k"])
+    if str(int(k)) not in (record or {"k": {}})["k"]:
+        raise ValueError(
+            f"modes_at={k}: the sweep in {base_directory} has no modes at k={k}"
+            + (f"; it has them at k={have}" if have else
+               ". Modes are found among replicate runs -- several runs at one "
+               "k, saved as results/W/W_<k>_<run>.csv -- by ss.sweep(base)"))
+    rec = record["k"][str(int(k))]
+    on_disk = _runs_on_disk(base_directory).get(int(k), [])
+    if sorted(on_disk) != sorted(rec["modes"]):
+        raise ValueError(
+            f"the replicate runs at k={k} changed after the sweep found their "
+            f"modes: results/modes.json has {sorted(rec['modes'])}, "
+            f"results/W/ has {sorted(on_disk)}. Run ss.sweep(base) again.")
+    if len(rec["sizes"]) == 1:
+        warnings.warn(f"k={k}: all {rec['n_runs']} runs are one mode, so the "
+                      "figure has one column", stacklevel=4)
+    W_by_k, clusters = _load_sweep(base_directory, clusters, exclude_unsettled)
+    s2c = _as_s2c(clusters)
+    index = [str(s) for s in next(iter(W_by_k.values())).index]
+    ma = _from_record(load_runs(base_directory, k), rec, record["method"],
+                      record["params"], samples=index, k=int(k))
+    data, col_labels, col_sublabels = ma.payload("mode", clusters=s2c)
+    fields = _fields(hover_field)
+    return (data, list(data["k_range"]), fields, _meta_dict(metadata_df, fields),
+            int(figsize[1] * dpi),
+            _lineage(W_by_k, s2c) if want_lineage else None,
+            {"column_labels": col_labels, "column_sublabels": col_sublabels})
+
+
+def _view(base_directory, *, modes_at, k_list, clusters, exclude_unsettled,
+          metadata_df, hover_field, figsize, dpi, lc_annotations,
+          want_lineage=False):
+    """The sweep over k, or with ``modes_at`` the modes at one k."""
+    if modes_at is None:
+        W_by_k, clusters = _load_sweep(base_directory, clusters, exclude_unsettled)
+        return _common(W_by_k, clusters, k_list, metadata_df, hover_field,
+                       figsize, dpi, want_lineage=want_lineage) + ({},)
+    if k_list is not None:
+        raise TypeError("k_list picks k columns of the sweep; with modes_at the "
+                        "columns are the modes at that one k")
+    if lc_annotations:
+        raise TypeError("lc_annotations are per k of the sweep. A mode column "
+                        "is a replicate run with its own component order, so "
+                        "they do not carry over to the mode view.")
+    return _mode_view(base_directory, modes_at, clusters, exclude_unsettled,
+                      metadata_df, hover_field, figsize, dpi,
+                      want_lineage=want_lineage)
+
+
 def stripesankey(base_directory: str, *,
                  clusters=None,
                  k_list: Iterable[int] | None = None,
+                 modes_at: int | None = None,
                  exclude_unsettled: bool = True,
                  metadata_df: pd.DataFrame | None = None,
                  hover_field=None,
@@ -276,6 +364,14 @@ def stripesankey(base_directory: str, *,
         clusters: ``{sample_id: int}`` (``-1`` = noise) to colour by your own
             grouping. Default: the consensus ``sweep`` computed.
         k_list: which k columns to draw; gaps are allowed. Default: all.
+        modes_at: a k to draw the **modes** at instead of the sweep over k --
+            the modes ``sweep`` found among the replicate runs at that k
+            (``results/W/W_{k}_{run}.csv``) and listed in
+            :func:`~stripesankey.mode_report`. One column per mode, drawn as
+            its representative run, headed ``K = 6 · M1`` and captioned with
+            its role and how many runs back it. Colours and legend stay the
+            sweep's consensus clusters. The method is the one ``sweep`` used;
+            to change it, run ``sweep(base, mode_method=...)`` again.
         exclude_unsettled: leave out any k whose fit did not settle -- a
             column built from an unsettled fit is not a statement about the
             data.
@@ -291,7 +387,9 @@ def stripesankey(base_directory: str, *,
             alike.
         lc_annotations: ``{k: {lc: [(label, weight), ...]}}``, best first --
             e.g. the top features of each LC, computed by the caller (the
-            library never sees features). An LC with rows gets a two-part
+            library never sees features). ``lc`` is the number in the caption,
+            counted from 1 like W's columns (``LC1`` .. ``LCk``), so ``3`` is
+            the node captioned ``LC3``. An LC with rows gets a two-part
             caption, ``LC3 · Prevotella`` (its first row's name): clicking
             ``LC3`` selects the whole node, clicking the name opens a popup
             listing the rows and selects nothing. The rows are shown as given.
@@ -300,9 +398,11 @@ def stripesankey(base_directory: str, *,
         component_label: what an LC is called in captions and tooltips
             (default "LC"; e.g. "MC" for microbial components).
     """
-    W_by_k, clusters = _load_sweep(base_directory, clusters, exclude_unsettled)
-    data, shown, fields, meta, height, lineage = _common(
-        W_by_k, clusters, k_list, metadata_df, hover_field, figsize, dpi,
+    data, shown, fields, meta, height, lineage, columns = _view(
+        base_directory, modes_at=modes_at, k_list=k_list, clusters=clusters,
+        exclude_unsettled=exclude_unsettled,
+        metadata_df=metadata_df, hover_field=hover_field, figsize=figsize,
+        dpi=dpi, lc_annotations=lc_annotations,
         want_lineage=(cluster_colors is None or cluster_legend is None))
     # Both default to the coherent pair, so the widget's own cosine-distance
     # fallback legend is never the one drawn. See `cluster_lineage`.
@@ -322,7 +422,7 @@ def stripesankey(base_directory: str, *,
         lc_annotations=_annotations(lc_annotations),
         annotation_label=str(annotation_label or ""),
         component_label=str(component_label or "LC"),
-        height=height, **kwargs)
+        height=height, **columns, **kwargs)
 
 
 def metasankey(base_directory: str, *,
@@ -330,6 +430,7 @@ def metasankey(base_directory: str, *,
                hover_field,
                clusters=None,
                k_list: Iterable[int] | None = None,
+               modes_at: int | None = None,
                exclude_unsettled: bool = True,
                high_threshold: float = 0.5,
                lc_annotations: Mapping | None = None,
@@ -348,16 +449,19 @@ def metasankey(base_directory: str, *,
     ``metadata_df`` and ``hover_field`` are required: the first field is what
     the nodes and flows are coloured by. ``clusters`` is still used, but only to
     order the columns and the category stack the way the cluster view orders
-    them. ``base_directory``, ``k_list``, ``exclude_unsettled``,
+    them. ``base_directory``, ``k_list``, ``modes_at``, ``exclude_unsettled``,
     ``lc_annotations``, ``annotation_label`` and ``component_label`` are as in
-    :func:`stripesankey`.
+    :func:`stripesankey` -- so ``modes_at=6`` draws the modes at k=6 cut by
+    the metadata field.
     """
     if metadata_df is None or not _fields(hover_field):
         raise ValueError("metasankey needs metadata_df and hover_field -- the "
                          "first field is what nodes and flows are coloured by")
-    W_by_k, clusters = _load_sweep(base_directory, clusters, exclude_unsettled)
-    data, shown, fields, meta, height, _ = _common(
-        W_by_k, clusters, k_list, metadata_df, hover_field, figsize, dpi)
+    data, shown, fields, meta, height, _, columns = _view(
+        base_directory, modes_at=modes_at, k_list=k_list, clusters=clusters,
+        exclude_unsettled=exclude_unsettled,
+        metadata_df=metadata_df, hover_field=hover_field, figsize=figsize,
+        dpi=dpi, lc_annotations=lc_annotations)
     return StripeSankeyInline(
         sankey_data=data, mode="meta_sankey", k_list=shown,
         metadata=meta, hover_field=fields,
@@ -365,4 +469,4 @@ def metasankey(base_directory: str, *,
         lc_annotations=_annotations(lc_annotations),
         annotation_label=str(annotation_label or ""),
         component_label=str(component_label or "LC"),
-        height=height, **kwargs)
+        height=height, **columns, **kwargs)

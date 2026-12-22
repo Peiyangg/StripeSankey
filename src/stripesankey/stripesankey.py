@@ -135,8 +135,15 @@ class StripeSankeyInline(anywidget.AnyWidget):
       node.style.top  = Math.max(4, Math.min(y, boxH - h - 4)) + "px";
     }
 
+    // A component's number as a reader sees it. `mc` is the column of W --
+    // an array position, 0-based, and used as one throughout the layout --
+    // but captions, tooltips, `lc_annotations` keys and `selection_info` all
+    // count from 1, as W's own column names (LC1..LCk) do.
+    const __lc = mc => +mc + 1;
+
     // ---- per-component annotations, supplied by the caller ----------------
-    // `lc_annotations` = {"<k>": {"<lc>": [[label, weight], ...]}}, best first.
+    // `lc_annotations` = {"<k>": {"<lc>": [[label, weight], ...]}}, best first,
+    // with <lc> the number in the caption (from 1). Callers pass the 0-based mc.
     // The library never reads a feature table: what the rows are (genera,
     // genes, words) and which ones are left out is the caller's business.
     // `annotation_label` says what they are ("Genus"); `component_label` what
@@ -149,7 +156,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
         const ANN = model.get("lc_annotations") || {};
         const LABEL = model.get("annotation_label") || "";
         const COMP = model.get("component_label") || "LC";
-        const rowsOf = (k, lc) => ((ANN[String(k)] || {})[String(lc)]) || [];
+        const rowsOf = (k, lc) => ((ANN[String(k)] || {})[String(__lc(lc))]) || [];
         const panel = d3.select(el).append("div").attr("class", "__annot")
             .style("position", "absolute").style("display", "none")
             .style("background", "#111").style("color", "#fff")
@@ -167,7 +174,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
             shown = key;
             const mx = d3.max(rows, r => +r[1]) || 1, BAR = 150;
             let html = `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">`
-                     + `<b style="font-size:15px">K${k} ${COMP}${lc}</b>`
+                     + `<b style="font-size:15px">K${k} ${COMP}${__lc(lc)}</b>`
                      + `<span style="opacity:.6">top ${rows.length}${LABEL ? " " + LABEL : ""}</span>`
                      + `<span class="__annotclose" style="margin-left:auto;cursor:pointer;opacity:.6;font-size:16px">\u00d7</span></div>`;
             rows.forEach(([name, w]) => {
@@ -188,7 +195,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
             // (`annotation_label`) is said in the tooltip and the popup heading
             headline: (k, lc) => { const r = rowsOf(k, lc); return r.length ? String(r[0][0]) : ""; },
             tip: (k, lc) => { const r = rowsOf(k, lc); if (!r.length) return "";
-                return `<b>K${k} ${COMP}${lc}</b> \u00b7 top ${LABEL || "annotation"}: <b>${r[0][0]}</b> (${(+r[0][1]).toFixed(3)})`
+                return `<b>K${k} ${COMP}${__lc(lc)}</b> \u00b7 top ${LABEL || "annotation"}: <b>${r[0][0]}</b> (${(+r[0][1]).toFixed(3)})`
                      + `<br><span style="opacity:.7">click for the top ${r.length}${LABEL ? " " + LABEL : ""}</span>`; },
         };
     }
@@ -1193,7 +1200,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
         // node and clicking one of its bands stay separate toggles.
         function selectWholeNode(n) {
             toggleSel(`N:${n.k}:${n.mc}`, n.samples,
-                { source: "node_all", k: n.k, mc: n.mc, n_total: n.total });
+                { source: "node_all", k: n.k, mc: __lc(n.mc), n_total: n.total });
         }
 
         // The metadata cut is built after the ribbons, because its ordering
@@ -1295,7 +1302,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     .attr("fill", lineageColor(f.g)).attr("opacity", base).style("cursor", "pointer")
                     .attr("stroke", SINGLE ? "#fff" : "none").attr("stroke-width", SINGLE ? 0.7 : 0)
                     .style("pointer-events", focused ? "none" : "auto")
-                    .on("mousemove", e => showTip(`K${f.ka} ${COMP}${f.a} \u2192 K${f.kb} ${COMP}${f.b}`
+                    .on("mousemove", e => showTip(`K${f.ka} ${COMP}${__lc(f.a)} \u2192 K${f.kb} ${COMP}${__lc(f.b)}`
                         + `<br><b>${+f.g === -1 ? "noise (unclustered)" : "cluster C" + f.g}</b> \u00b7 ${f.count} samples`
                         + (hit ? `<br><b>traced here: ${hit}</b>` : "") + metaComp(f.sids), e))
                     .on("mouseleave", hideTip)
@@ -1303,7 +1310,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     .on("mouseout", function () { d3.select(this).attr("opacity", base); })
                     .on("click", function (e) { e.stopPropagation(); hideTip();
                         toggleSel(`f:${f.ka}|${f.a}|${f.b}|${f.g}`, f.sids,
-                            { source: "flow", k_from: f.ka, k_to: f.kb, mc_from: f.a, mc_to: f.b, cluster: f.g }); });
+                            { source: "flow", k_from: f.ka, k_to: f.kb, mc_from: __lc(f.a), mc_to: __lc(f.b), cluster: f.g }); });
             });
             if (active) subs.forEach(f => {
                 if (!f.sso || !f.sto) return;
@@ -1334,12 +1341,12 @@ class StripeSankeyInline(anywidget.AnyWidget):
                         .style("pointer-events", away ? "none" : "auto")
                         .on("mouseleave", hideTip);
                     if (useMeta) {
-                        r.on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                        r.on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                             + `<br>${HFIELD0}: <b>${s.cat}</b> ${s.sids.length}`
                             + ` (${Math.round(s.sids.length / n.total * 100)}%)` + clComp(s.sids), e));
                     } else {
                         const cname = +s.group === -1 ? "<b>noise</b> (unclustered)" : `cluster <b>C${s.group}</b>`;
-                        r.on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                        r.on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                             + `<br>${cname}: ${s.sids.length} (${Math.round(s.sids.length / n.total * 100)}%)`
                             + (hit ? `<br><b>traced here: ${hit}</b>` : "") + metaComp(s.sids), e))
                          .on("click", function (e) { e.stopPropagation(); hideTip();
@@ -1348,7 +1355,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                             // "everyone dominated by this LC at this K".
                             if (e.shiftKey || e.altKey) selectWholeNode(n);
                             else toggleSel(`n:${n.k}:${n.mc}:${s.group}`, s.sids,
-                                { source: "node", k: n.k, mc: n.mc, cluster: s.group }); });
+                                { source: "node", k: n.k, mc: __lc(n.mc), cluster: s.group }); });
                     }
                     if (hit && !focused) content.append("rect").attr("x", n.x - NODE_W / 2).attr("y", s.y0)
                         .attr("width", NODE_W).attr("height", hit * scale).attr("fill", useMeta ? fieldColor(HFIELD0, s.cat) : lineageColor(s.group))
@@ -1368,7 +1375,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                 // has a second part, which opens them and selects nothing.
                 const wireComp = s => s.style("cursor", away ? "default" : "pointer")
                     .style("pointer-events", away ? "none" : "auto")
-                    .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                    .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                         + `<br><span style="opacity:.7">click to select the whole node</span>`
                         + clComp(n.samples), e))
                     .on("mouseleave", hideTip)
@@ -1383,17 +1390,17 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     // at most the column pitch, ~220 px, and never past either
                     // edge of the plot (a wide sweep of few k has wide columns)
                     const capW = Math.min(STEP * 0.95, 220, 2 * (n.x - 2), 2 * (iw - n.x + m.r - 4));
-                    const cap = __twoPartCaption(content, n.x, n.top + n.h + 12, `${COMP}${n.mc}`,
+                    const cap = __twoPartCaption(content, n.x, n.top + n.h + 12, `${COMP}${__lc(n.mc)}`,
                         ANN.headline(n.k, n.mc), capW, capFill);
                     wireComp(cap.comp); wireAnn(cap.ann);
                 } else if (CAP_H) wireComp(content.append("text").attr("x", n.x).attr("y", n.top + n.h + 12)
                     .attr("text-anchor", "middle").style("font-size", "12px").style("font-weight", "bold")
-                    .style("fill", capFill).text(`${COMP}${n.mc}`));
+                    .style("fill", capFill).text(`${COMP}${__lc(n.mc)}`));
                 else if (n.h >= 9) {
                     const t = content.append("text").attr("x", n.x).attr("y", n.top + n.h / 2 + 3)
                         .attr("text-anchor", "middle").style("font-size", "9px").style("font-weight", "bold")
                         .style("fill", "#fff").style("stroke", "rgba(0,0,0,.55)").style("stroke-width", "2px")
-                        .style("paint-order", "stroke").style("pointer-events", "none").text(n.mc);
+                        .style("paint-order", "stroke").style("pointer-events", "none").text(__lc(n.mc));
                     // no room for a caption: the in-bar id opens the annotations
                     // (shift-click a band still selects the whole node)
                     if (annotated) wireAnn(t);
@@ -1694,7 +1701,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
         // re-select it.
         function selectWholeNode(n) {
             toggleSel(`N:${n.k}:${n.mc}`, n.samples,
-                { source: "node_all", k: n.k, mc: n.mc, n_total: n.total });
+                { source: "node_all", k: n.k, mc: __lc(n.mc), n_total: n.total });
         }
 
         function draw() {
@@ -1730,7 +1737,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     gg.append("path").attr("d", __ribbonPath(x0, f.so.y0, f.so.y1, x1, f.to.y0, f.to.y1))
                         .attr("fill", P.colorOf(f.g)).attr("opacity", base).style("cursor", "pointer")
                         .attr("stroke", (SINGLE && P.isCl) ? "#fff" : "none").attr("stroke-width", (SINGLE && P.isCl) ? 0.7 : 0)
-                        .on("mousemove", e => showTip(`K${f.ka} ${COMP}${f.a} \u2192 K${f.kb} ${COMP}${f.b}`
+                        .on("mousemove", e => showTip(`K${f.ka} ${COMP}${__lc(f.a)} \u2192 K${f.kb} ${COMP}${__lc(f.b)}`
                             + `<br><b>${lab}</b> \u00b7 ${f.count} samples`
                             + (hit ? `<br><b>traced here: ${hit}</b>` : "") + comp(f.sids), e))
                         .on("mouseleave", hideTip)
@@ -1739,7 +1746,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                         .on("click", function (e) { e.stopPropagation(); hideTip();
                             toggleSel(`${P.name}|f:${f.ka}|${f.a}|${f.b}|${f.g}`, f.sids,
                                 { source: "flow", panel: P.name, k_from: f.ka, k_to: f.kb,
-                                  mc_from: f.a, mc_to: f.b, group: f.g }); });
+                                  mc_from: __lc(f.a), mc_to: __lc(f.b), group: f.g }); });
                 });
                 if (active) P.subs.forEach(f => {
                     if (!f.sso || !f.sto) return;
@@ -1765,7 +1772,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                             .attr("stroke-dasharray", (isNoise && SINGLE) ? "3,2" : null)
                             .attr("opacity", active ? (hit ? 0.32 : 0.12) : 1)
                             .style("cursor", "pointer")
-                            .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                            .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                                 + `<br>${lab}: ${s.sids.length} (${Math.round(s.sids.length / n.total * 100)}%)`
                                 + (hit ? `<br><b>traced here: ${hit}</b>` : "") + comp(s.sids), e))
                             .on("mouseleave", hideTip)
@@ -1775,7 +1782,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                                 // the one selection all panels already share)
                                 if (e.shiftKey || e.altKey) selectWholeNode(n);
                                 else toggleSel(`${P.name}|n:${n.k}:${n.mc}:${s.group}`, s.sids,
-                                    { source: "node", panel: P.name, k: n.k, mc: n.mc, group: s.group }); });
+                                    { source: "node", panel: P.name, k: n.k, mc: __lc(n.mc), group: s.group }); });
                         if (hit) gg.append("rect").attr("x", x - NODE_W / 2).attr("y", s.y0)
                             .attr("width", NODE_W).attr("height", hit * scale).attr("fill", P.colorOf(s.group))
                             .attr("stroke", "#111").attr("stroke-width", 0.8).style("pointer-events", "none");
@@ -1788,16 +1795,16 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     if (CAP_H) gg.append("text").attr("x", x).attr("y", n.top + n.h + 11)
                         .attr("text-anchor", "middle").style("font-size", "10px").style("font-weight", "bold")
                         .style("fill", capFill).style("cursor", "pointer")
-                        .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                        .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                             + `<br><span style="opacity:.7">click to select the whole node</span>`
                             + comp(n.samples), e))
                         .on("mouseleave", hideTip)
                         .on("click", function (e) { e.stopPropagation(); hideTip(); selectWholeNode(n); })
-                        .text(`${COMP}${n.mc}`);
+                        .text(`${COMP}${__lc(n.mc)}`);
                     else if (n.h >= 9) gg.append("text").attr("x", x).attr("y", n.top + n.h / 2 + 3)
                         .attr("text-anchor", "middle").style("font-size", "9px").style("font-weight", "bold")
                         .style("fill", "#fff").style("stroke", "rgba(0,0,0,.55)").style("stroke-width", "2px")
-                        .style("paint-order", "stroke").style("pointer-events", "none").text(n.mc);
+                        .style("paint-order", "stroke").style("pointer-events", "none").text(__lc(n.mc));
                 });
 
                 // Legend: swatch + label + count, in the SAME stacking order the
@@ -2168,7 +2175,10 @@ class StripeSankeyInline(anywidget.AnyWidget):
         const svg = d3.select(el).append("svg").attr("width", width).attr("height", height)
             .style("background", "#fafafa").style("border", "1px solid #ddd");
         const LEGEND_W = 170;
-        const m = { t: 34, r: 12, b: 12, l: LEGEND_W + 12 };
+        // The optional second heading line, as in cluster_prox: 0 without
+        // sublabels, so the original 34px margin and nothing else moves.
+        const SUB_H = __hasColSubs() ? 18 : 0;
+        const m = { t: 34 + SUB_H, r: 12, b: 12, l: LEGEND_W + 12 };
         const iw = width - m.l - m.r, ih = height - m.t - m.b;
         if (iw < 60 || ih < 60) return;
         const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
@@ -2239,7 +2249,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
         // across all its category bands.
         function selectWholeNode(n) {
             toggleSel(`N:${n.k}:${n.mc}`, n.samples,
-                { source: "node_all", k: n.k, mc: n.mc, n_total: n.total });
+                { source: "node_all", k: n.k, mc: __lc(n.mc), n_total: n.total });
         }
         // A legend swatch picks its WHOLE category -- every sample with that
         // value, at every K -- which is the one selection the diagram cannot
@@ -2300,7 +2310,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                 fg.append("path").attr("d", ribbon(x0, f.so.y0, f.so.y1, x1, f.to.y0, f.to.y1))
                     .attr("fill", fieldColor(FIELD, f.g)).attr("opacity", base)
                     .attr("stroke", "none").style("cursor", "pointer")
-                    .on("mousemove", e => showTip(`K${f.ka} ${COMP}${f.a} \u2192 K${f.kb} ${COMP}${f.b}`
+                    .on("mousemove", e => showTip(`K${f.ka} ${COMP}${__lc(f.a)} \u2192 K${f.kb} ${COMP}${__lc(f.b)}`
                         + `<br><b>${FIELD}: ${f.g}</b> \u00b7 ${f.count} samples`
                         + (hit ? `<br><b>traced here: ${hit}</b>` : "") + metaComp(f.sids), e))
                     .on("mouseleave", hideTip)
@@ -2308,7 +2318,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                     .on("mouseout", function () { d3.select(this).attr("opacity", base); })
                     .on("click", function (e) { e.stopPropagation(); hideTip();
                         toggleSel(`f:${f.ka}|${f.a}|${f.b}|${f.g}`, f.sids,
-                            { source: "flow", k_from: f.ka, k_to: f.kb, mc_from: f.a, mc_to: f.b,
+                            { source: "flow", k_from: f.ka, k_to: f.kb, mc_from: __lc(f.a), mc_to: __lc(f.b),
                               field: FIELD, category: f.g }); });
             });
             // exact sub-ribbons (selected samples only) at their true tiled positions
@@ -2349,7 +2359,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                         .attr("fill", fieldColor(FIELD, s.group))
                         .attr("stroke", "#fff").attr("stroke-width", 0.5)
                         .attr("opacity", op).style("cursor", "pointer")
-                        .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                        .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                             + `<br>${FIELD}: <b>${s.group}</b> ${s.sids.length}`
                             + ` (${Math.round(s.sids.length / n.total * 100)}%)`
                             + (hit ? `<br><b>traced here: ${hit}</b>` : "") + metaComp(s.sids), e))
@@ -2359,7 +2369,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                             // the whole node, exactly as in cluster_prox
                             if (e.shiftKey || e.altKey) selectWholeNode(n);
                             else toggleSel(`n:${n.k}:${n.mc}:${s.group}`, s.sids,
-                                { source: "node", k: n.k, mc: n.mc, field: FIELD, category: s.group }); });
+                                { source: "node", k: n.k, mc: __lc(n.mc), field: FIELD, category: s.group }); });
                     if (hit) content.append("rect").attr("x", n.x - NODE_W / 2).attr("y", s.y0)
                         .attr("width", NODE_W).attr("height", hit * scale)
                         .attr("fill", fieldColor(FIELD, s.group))
@@ -2378,7 +2388,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
                 // cluster_prox).
                 const dimTxt = active && !rel;
                 const wireComp = s => s.style("cursor", "pointer")
-                    .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${n.mc}</b> \u00b7 ${n.total} samples`
+                    .on("mousemove", e => showTip(`<b>K${n.k} ${COMP}${__lc(n.mc)}</b> \u00b7 ${n.total} samples`
                         + `<br><span style="opacity:.7">click to select the whole node</span>`
                         + metaComp(n.samples), e))
                     .on("mouseleave", hideTip)
@@ -2391,17 +2401,17 @@ class StripeSankeyInline(anywidget.AnyWidget):
                 const annotated = ANN.has(n.k, n.mc);
                 if (CAP_H && annotated) {
                     const capW = Math.min(STEP * 0.95, 220, 2 * (n.x - 2), 2 * (iw - n.x + m.r - 4));
-                    const cap = __twoPartCaption(content, n.x, n.top + n.h + 12, `${COMP}${n.mc}`,
+                    const cap = __twoPartCaption(content, n.x, n.top + n.h + 12, `${COMP}${__lc(n.mc)}`,
                         ANN.headline(n.k, n.mc), capW, dimTxt ? "#bbb" : "#333");
                     wireComp(cap.comp); wireAnn(cap.ann);
                 } else if (CAP_H) wireComp(content.append("text").attr("x", n.x).attr("y", n.top + n.h + 12)
                     .attr("text-anchor", "middle").style("font-size", "12px").style("font-weight", "bold")
-                    .style("fill", dimTxt ? "#bbb" : "#333").text(`${COMP}${n.mc}`));
+                    .style("fill", dimTxt ? "#bbb" : "#333").text(`${COMP}${__lc(n.mc)}`));
                 else if (n.h >= 9) {
                     const t = content.append("text").attr("x", n.x).attr("y", n.top + n.h / 2 + 3)
                         .attr("text-anchor", "middle").style("font-size", "9px").style("font-weight", "bold")
                         .style("fill", "#fff").style("stroke", "rgba(0,0,0,.55)").style("stroke-width", "2px")
-                        .style("paint-order", "stroke").attr("opacity", dimTxt ? 0.35 : 1).text(n.mc);
+                        .style("paint-order", "stroke").attr("opacity", dimTxt ? 0.35 : 1).text(__lc(n.mc));
                     // no room for a caption: with annotations the in-bar id opens
                     // them (shift-click a band for the whole node); without, it
                     // selects the whole node as before
@@ -2423,9 +2433,17 @@ class StripeSankeyInline(anywidget.AnyWidget):
         svg.on("click", () => { ANN.hide(); if (sel) { sel = null; pushSelection(null); syncBar(); draw(); } });
 
         // ---- K labels (top) --------------------------------------------------
-        kList.forEach(k => topG.append("text").attr("x", m.l + colX(String(k))).attr("y", 20)
-            .attr("text-anchor", "middle").style("font-size", "16px").style("font-weight", "bold")
-            .style("fill", "#000").text(__colLabel(k)));
+        kList.forEach(k => {
+            topG.append("text").attr("x", m.l + colX(String(k))).attr("y", 20)
+                .attr("text-anchor", "middle").style("font-size", "16px").style("font-weight", "bold")
+                .style("fill", "#000").text(__colLabel(k));
+            // the optional qualifier line, shrunk to its column's width
+            const sub = __colSub(k);
+            if (sub) __shrinkText(topG.append("text")
+                .attr("x", m.l + colX(String(k))).attr("y", 20 + SUB_H)
+                .attr("text-anchor", "middle").style("fill", "#666")
+                .text(sub), STEP * 0.95, 11, 8);
+        });
         __mountExport(el, "meta_sankey");
         // verification hook, same as the other two renderers expose
         el.__VOLSANKEY__ = { nodePos, SLM, subs, scale, samples: SAMPLES,
@@ -4560,7 +4578,8 @@ class StripeSankeyInline(anywidget.AnyWidget):
                                   default_value="").tag(sync=True)
 
     # Per-component annotations, supplied by the caller (cluster_prox and
-    # meta_sankey): {"<k>": {"<lc>": [[label, weight], ...]}}, best first. The
+    # meta_sankey): {"<k>": {"<lc>": [[label, weight], ...]}}, best first, with
+    # <lc> the number in the caption -- counted from 1, so "3" is LC3. The
     # widget shows exactly these rows and never reads a feature table -- what
     # they are and which ones are left out is the caller's decision. A component
     # with rows gets a two-part caption "LC3 · Prevotella" (the top row's name):
@@ -4595,6 +4614,7 @@ class StripeSankeyInline(anywidget.AnyWidget):
     # Click a flow or a node segment and these update in the live kernel:
     #   selected_samples -> ['S001', 'S042', ...] (sorted sample ids)
     #   selection_info   -> {source:'flow'|'node', k/.., mc/.., field, category, n}
+    #                       (mc counts from 1, as the LC captions do)
     # Both reset to empty when the selection is cleared. In a static HTML export
     # they stay empty (model.set is a no-op there).
     selected_samples = traitlets.List(default_value=[]).tag(sync=True)

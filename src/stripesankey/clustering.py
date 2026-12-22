@@ -118,7 +118,7 @@ def _flat_clusters(linkage, n, min_cluster_size, n_clusters, distance_threshold)
             distance_threshold = 0.7 * float(linkage[:, 2].max())
         raw = sch.fcluster(linkage, t=distance_threshold, criterion='distance')
 
-    # small clusters -> noise, then renumber 0..N-1
+    # small clusters -> noise, then renumber 1..N
     labels = raw.astype(int).copy()
     vals, counts = np.unique(labels, return_counts=True)
     for v, c in zip(vals, counts):
@@ -128,10 +128,13 @@ def _flat_clusters(linkage, n, min_cluster_size, n_clusters, distance_threshold)
 
 
 def _renumber(labels):
-    """Renumber non-noise labels to a contiguous 0..N-1 (noise stays -1)."""
+    """Renumber non-noise labels to a contiguous 1..N (noise stays -1).
+
+    Cluster ids are what a reader sees ("C1", "C2", ...), so they count from 1.
+    """
     labels = np.asarray(labels).astype(int)
     uniq = sorted(v for v in set(labels.tolist()) if v != -1)
-    remap = {v: i for i, v in enumerate(uniq)}
+    remap = {v: i for i, v in enumerate(uniq, start=1)}
     return np.array([remap.get(v, -1) for v in labels], dtype=int)
 
 
@@ -418,7 +421,7 @@ def _scipy_consensus(D, min_samples, n_clusters, distance_threshold):
     """Average-linkage cut on the co-association distance (scipy fallback)."""
     n = D.shape[0]
     if n < 3:
-        return np.zeros(n, dtype=int)
+        return np.ones(n, dtype=int)
     linkage = sch.linkage(squareform(D, checks=False), method='average')
     if n_clusters is not None:
         raw = sch.fcluster(linkage, t=n_clusters, criterion='maxclust')

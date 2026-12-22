@@ -2,14 +2,14 @@
 
 This example fits a sweep to a 16S rRNA amplicon table: bacterial communities
 on tomato roots in hydroponic greenhouses affected by hairy root disease
-(HRD), 289 samples and 6,866 ASVs. Unlike the
-[human genomic example](human_genomics.md), the models are fitted by
-StripeSankey itself.
+(HRD), 289 samples and 6,866 ASVs from 12 greenhouses, sampled at five time
+points across the 2018 season (Vargas et al. 2021; Huo et al. 2025).
 
-```{note}
-The HRD data are not yet distributed with the repository. The code below shows
-the full workflow; figures will be added once the data are public.
-```
+The tables and the NMF sweep behind the paper's figure (*k* = 2…20, fitted
+with lda4microbiome and imported) are in the repository under
+[`example/microbiome`](https://gitlab.kuleuven.be/aida-lab/public/StripeSankey/-/tree/main/example/microbiome),
+with a notebook that draws it (see [Run it yourself](#run-it-yourself)). The
+steps below fit a sweep with StripeSankey itself, from the same tables.
 
 ## The tables
 
@@ -17,9 +17,10 @@ the full workflow; figures will be added once the data are public.
 import pandas as pd
 import stripesankey as ss
 
-counts = pd.read_csv("HRD/asv_table.csv", index_col=0)    # sample x ASV, raw counts
-taxonomy = pd.read_csv("HRD/taxonomy.csv", index_col=0)   # ASV x taxonomic level
-metadata = pd.read_csv("HRD/metadata.csv", index_col=0)   # sample x variable
+DATA = "example/microbiome/data"
+counts = pd.read_csv(f"{DATA}/asv_table.csv", index_col=0)    # sample x ASV, raw counts
+taxonomy = pd.read_csv(f"{DATA}/taxonomy.csv", index_col=0)   # ASV x taxonomic level
+metadata = pd.read_csv(f"{DATA}/metadata.csv", index_col=0)   # sample x variable
 ```
 
 `metadata` has, among others, the columns `Diagnosis`, `Stage` and `Treatment`.
@@ -88,4 +89,17 @@ component at *k* = 5:
 ```python
 H = ss.load_H(base, k=5)            # LC x genus
 H.apply(lambda row: row.nlargest(10).index.tolist(), axis=1)
+```
+
+## Run it yourself
+
+The example notebook draws the paper's sweep: the consensus against the
+diagnosis, the stripesankey and metasankey at the paper's *k* columns, genus
+captions from `H`, and the affinity heatmap. It is a [marimo](https://marimo.io)
+notebook, also saved as a Jupyter notebook:
+
+```bash
+marimo edit example/microbiome/notebooks/microbiome.py
+# or
+jupyter lab example/microbiome/notebooks/microbiome.ipynb
 ```
